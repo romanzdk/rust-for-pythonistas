@@ -3,6 +3,7 @@
 // Usage: node scripts/check.mjs [lesson-id ...]
 // Needs rustc + cargo (stable, edition 2024), python3, uv, and network access for the file/command examples.
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -334,6 +335,12 @@ if (checkErrors) {
   await pool(tasks);
   const mine = errors.filter((e) => e.startsWith('[errors ')).length;
   console.log(`${mine ? '✗' : '✓'} error index (${ctx.ERRORS.length} errors)`);
+}
+
+// A stale hash makes the CSP block the inline script without any visible error.
+for (const [, body] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
+  if (!html.includes(hash)) errors.push(`index.html: add ${hash} to script-src in the Content-Security-Policy`);
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
