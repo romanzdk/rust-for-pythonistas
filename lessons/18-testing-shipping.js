@@ -88,11 +88,14 @@ LESSONS.push({
         }
         EOF
         if cargo test > out.txt 2>&1; then echo "cargo test should fail"; exit 1; fi
-        grep -v -e '^[$] ' -e 'Compiling' -e 'Finished' -e 'Running' -e 'panicked at' -e 'test result' "$RS" | while IFS= read -r line; do
-          grep -qxF -- "$line" out.txt || { echo "not in cargo test output: [$line]"; cat out.txt; exit 1; }
-        done
-        grep -q "panicked at src/lib.rs:16:9:" out.txt
-        grep -qF "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out" out.txt
+        # Thread ids and timings differ on every run.
+        same() { sed -E "s/' \\([0-9]+\\) panicked/' panicked/; s/ in [0-9.]+s/ in Xs/; s/={2,}/=/g; s/_{2,}/_/g; s/ +\\[100%\\]/ [100%]/" "$@"; }
+        shown_in() {
+          same "$1" | grep -v -e '^[$] ' -e 'Compiling' -e 'Finished' -e 'Running' | while IFS= read -r line; do
+            same out.txt | grep -xF -- "$line" > /dev/null || { echo "not in the real output: [$line]"; cat out.txt; exit 1; }
+          done
+        }
+        shown_in "$RS"
         cd ../../py
         cat > tests/test_math.py <<'EOF'
         def add(a: int, b: int) -> int:
@@ -107,9 +110,7 @@ LESSONS.push({
             assert add(-2, -3) == -6
         EOF
         if uvx --quiet pytest -p no:cacheprovider > out.txt 2>&1; then echo "pytest should fail"; exit 1; fi
-        for line in 'collected 2 items' 'tests/test_math.py .F' '>       assert add(-2, -3) == -6' 'E       assert -5 == -6' 'tests/test_math.py:10: AssertionError' '1 failed, 1 passed'; do
-          grep -qF -- "$line" out.txt || { echo "not in pytest output: [$line]"; cat out.txt; exit 1; }
-        done
+        shown_in "$PY"
       `,
       text: `<p>Here is the output when the second test expects <code>-6</code> instead of <code>-5</code>. Both tools show the same
       things, in a different layout: what ran, what failed, where, and the two values that differ.</p>`,

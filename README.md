@@ -105,14 +105,14 @@ Examples that fail on purpose show the real compiler error, and you can open the
 - [🧭 Error index](https://romanzdk.github.io/rust-for-pythonistas/#/errors): the compiler errors you'll meet most, each with what Python would do, a program that causes it, and the fix.
 - [🔁 Review](https://romanzdk.github.io/rust-for-pythonistas/#/review): mixed questions from the lessons you've opened.
 
-## Every example is checked
+## What is checked
 
-A course is only useful if its examples are right, so CI checks **every** example on every push
+A course is only useful if its examples are right, so CI checks the course code on every push
 ([`scripts/check.mjs`](scripts/check.mjs)):
 
-- Every Python and Rust program runs, and both must print exactly the output the lesson shows.
+- Python and Rust examples run, and must print the output the lesson shows.
 - "Does it compile?" and "What does it print?" answers are checked against the real `rustc` and real output.
-- Examples that fail on purpose must fail with the exact error shown, and their fixed versions must run.
+- Examples that fail on purpose must fail with the shown error, and their fixed versions must run.
 - Every exercise solution must pass, and no starter code may pass before you change it.
 - Every "Translate it" Python program must print the expected output, and so must the Rust solution.
 - Programs that use crates (serde, anyhow, thiserror, clap, tokio) are built in a real Cargo project.
@@ -120,8 +120,17 @@ A course is only useful if its examples are right, so CI checks **every** exampl
 - Every error in the error index must fail with exactly that error, and its fix must run.
 - Command-line examples run with the arguments, files, stdin and environment variables the page shows, and must
   give the shown output, stderr and exit code.
-- `Cargo.toml`, terminal commands, `cargo test` output, the Dockerfile and the PyO3 example are checked by running the
-  real tools (`cargo`, `uv`, `pytest`, `docker`, `maturin`) on exactly what the page shows.
+- Config files, folder trees, terminal commands, test output, the Dockerfile and the PyO3 examples are checked with
+  the real tools (`cargo`, `uv`, `pytest`, `docker`, `maturin`) against what the page shows. Lines that change from
+  run to run, such as timings and build paths, are ignored.
+
+Not checked by CI:
+
+- The Rust quoted from uv, ruff and pydantic-core is compared with the source, but not compiled or run.
+- The "Where things live" folder diagram in the Cargo lesson.
+- The right answer in other quiz questions, the ones that don't ask whether code compiles or what it prints.
+- Explanations, line notes and cheat cards.
+- The Rust Playground itself: CI compiles with its own `rustc` and `cargo`.
 
 ## Run it locally
 

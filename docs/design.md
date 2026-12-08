@@ -16,7 +16,7 @@ phrasebook page (`#/phrasebook`) collects all cheat cards in one searchable tabl
 
 - Goal: after the course, a Python developer can read typical Rust (structs, enums, `match`, `Option`/`Result`,
   `?`, borrowing, traits, iterators) and make small edits guided by compiler errors.
-- Goal: everything shown is correct. Every snippet is run in CI (`scripts/check.mjs`).
+- Goal: everything shown is correct. Code is checked in CI (`scripts/check.mjs`); the gaps are listed in the README.
 - Non-goal: unsafe, macros by example, writing lifetimes. These are only mentioned so readers can recognize them.
   (Async was a non-goal at first; lesson 24 now covers reading it, because most real services and CLIs use it.)
 - Anti-goal: a long theory course. Each lesson stays short and has a concrete Python comparison.
@@ -36,15 +36,16 @@ phrasebook page (`#/phrasebook`) collects all cheat cards in one searchable tabl
   renders a hash-routed page per lesson (`#/basics`).
 - Run sends code to `https://play.rust-lang.org/execute` (CORS is open) and compares stdout with `expected`.
 - Progress (solved exercises) and editor drafts are kept in `localStorage`. The site works without them.
-- Every example is run. Plain examples: Python and Rust must print `out`. Examples that fail on purpose
+- Examples are checked. Plain examples: Python and Rust must print `out`. Examples that fail on purpose
   (`rsError`/`pyError`) must fail with that exact error and must have a fixed version (`rsFix`/`pyFix`) that runs.
   Test examples run under pytest and `rustc --test`. Command-line examples (`run`) get the same arguments, files,
   stdin and environment on both sides and must match the shown output, stderr and exit code. File/command examples (`files: true`) carry a hidden `check`
-  script that runs the real tools (cargo, uv, pytest, docker, maturin) on the shown files and commands. Only folder-tree
-  pictures (`diagram: true`) are not run. A "Translate it" step (`translate`) must print `expected` both as Python
+  script that runs the real tools (cargo, uv, pytest, docker, maturin) on the shown files and commands. Folder-tree
+  pictures marked `diagram: true` are not checked. Excerpts from other projects (`excerpt`) have their Rust compared with
+  the source on GitHub, not compiled. A "Translate it" step (`translate`) must print `expected` both as Python
   and as the Rust solution.
 - `scripts/check.mjs` loads the same files as `index.html` and runs every Python/Rust snippet locally with `python3` and
-  `rustc --edition 2024`. GitHub Actions runs it on each push. GitHub Pages serves `main` as-is.
+  `rustc --edition 2024`. GitHub Actions runs it on each push and deploys `main` to GitHub Pages when it passes.
 
 ## Curriculum
 
