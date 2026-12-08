@@ -17,7 +17,7 @@ for (const [, src] of html.matchAll(/<script src="((?:lib|errors|lessons\/)[^"]*
 const { LESSONS, ERRORS } = ctx;
 
 fs.rmSync(out, { recursive: true, force: true });
-for (const f of ['index.html', 'app.js', 'lib.js', 'errors.js', 'style.css', '.nojekyll', 'lessons', 'docs/images']) {
+for (const f of ['index.html', 'apple-touch-icon.png', 'app.js', 'lib.js', 'errors.js', 'style.css', '.nojekyll', 'lessons', 'docs/images']) {
   fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
 }
 
