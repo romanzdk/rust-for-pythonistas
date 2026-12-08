@@ -112,6 +112,17 @@ async function pytest(src) {
 // Runs an example's hidden `check` script in an empty folder. $RS and $PY point to the shown Rust and Python text;
 // split_files writes a "// path" / "# path" separated listing out as real files.
 const PREAMBLE = String.raw`set -euo pipefail
+tree_files() { python3 -I -c '
+import re, sys
+dirs, files = [], []
+for line in open(sys.argv[1], encoding="utf-8").read().strip().split("\n")[1:]:
+    m = re.match(r"^((?:│   |    )*)(?:├── |└── )(.+)$", line)
+    if not m: sys.exit(f"not a tree line: {line!r}")
+    del dirs[len(m[1]) // 4:]
+    if m[2].endswith("/"): dirs.append(m[2])
+    else: files.append("./" + "".join(dirs) + m[2])
+print(*sorted(files))
+' "$1"; }
 split_files() { awk '/^(\/\/|#) [^ ]+\.[A-Za-z]+$/ { f = $2; d = f; if (sub(/\/[^\/]*$/, "", d)) system("mkdir -p " d); next } f { print > f }' "$1"; }
 `;
 async function shell(script, ex) {

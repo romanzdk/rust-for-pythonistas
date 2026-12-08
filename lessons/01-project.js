@@ -71,10 +71,12 @@ LESSONS.push({
       `,
       check: code`
         mkdir rs py
-        (cd rs && cargo new --quiet hello && cd hello && find . -type f -not -path './.git/*' | LC_ALL=C sort | tr '\n' ' ') > rs.txt
-        test "$(cat rs.txt)" = "./.gitignore ./Cargo.toml ./src/main.rs "
-        (cd py && uv init --quiet hello && cd hello && find . -type f -not -path './.git/*' | LC_ALL=C sort | tr '\n' ' ') > py.txt
-        test "$(cat py.txt)" = "./.gitignore ./.python-version ./README.md ./pyproject.toml ./src/hello/__init__.py "
+        head -n 1 "$RS" | grep -qx 'hello/'
+        (cd rs && cargo new --quiet hello && cd hello && find . -type f -not -path './.git/*' | LC_ALL=C sort | paste -sd ' ') > rs.txt
+        test "$(cat rs.txt)" = "$(tree_files "$RS")"
+        head -n 1 "$PY" | grep -qx 'hello/'
+        (cd py && uv init --quiet hello && cd hello && find . -type f -not -path './.git/*' | LC_ALL=C sort | paste -sd ' ') > py.txt
+        test "$(cat py.txt)" = "$(tree_files "$PY")"
       `,
       links: [
         [2, 2, '<code>cargo new</code> already ignores <code>/target</code>, the build folder.'],
