@@ -13,11 +13,11 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 const ctx = vm.createContext({});
 vm.runInContext('globalThis.window = globalThis;', ctx);
-for (const [, src] of html.matchAll(/<script src="((?:lib|errors|lessons\/)[^"]*\.js)"/g)) vm.runInContext(fs.readFileSync(path.join(root, src), 'utf8'), ctx);
-const { LESSONS, ERRORS } = ctx;
+for (const [, src] of html.matchAll(/<script src="((?:lib|errors|stories|lessons\/)[^"]*\.js)"/g)) vm.runInContext(fs.readFileSync(path.join(root, src), 'utf8'), ctx);
+const { LESSONS, ERRORS, STORIES } = ctx;
 
 fs.rmSync(out, { recursive: true, force: true });
-for (const f of ['index.html', 'apple-touch-icon.png', 'app.js', 'lib.js', 'errors.js', 'style.css', '.nojekyll', 'lessons', 'docs/images']) {
+for (const f of ['index.html', 'apple-touch-icon.png', 'app.js', 'lib.js', 'errors.js', 'stories.js', 'style.css', '.nojekyll', 'lessons', 'docs/images']) {
   fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
 }
 
@@ -59,7 +59,7 @@ urls.push(
     title: 'Rust for Pythonistas',
     description: 'Learn to read Rust and make small changes to it, using the Python you already know. Side-by-side examples, quizzes and runnable exercises.',
     body: `<h1>Learn to read Rust using the Python you already know</h1><ol>${lessonLinks}</ol>
-      <p><a href="phrasebook/">Python → Rust phrasebook</a> · <a href="errors/">Rust compiler error index</a></p>`,
+      <p><a href="phrasebook/">Python → Rust phrasebook</a> · <a href="errors/">Rust compiler error index</a> · <a href="stories/">Real-world rewrites in Rust</a></p>`,
     head: ldJson({
       '@context': 'https://schema.org',
       '@type': 'Course',
@@ -99,6 +99,14 @@ urls.push(
     body: `<h1>Python → Rust phrasebook</h1><table><tr><th>Python</th><th>Rust</th><th>Lesson</th></tr>${LESSONS.flatMap((l) =>
       l.cheat.map(([py, rs]) => `<tr><td><code>${esc(py)}</code></td><td><code>${esc(rs)}</code></td><td><a href="${l.id}/">${esc(l.title)}</a></td></tr>`),
     ).join('')}</table>`,
+  }),
+  page({
+    slug: 'stories',
+    title: 'Real-world rewrites in Rust · Rust for Pythonistas',
+    description: 'Companies that rewrote Python, Go and TypeScript code in Rust (Anthropic, PostHog, GitGuardian, Pydantic, Discord, Figma, Cloudflare): why, how, and what they got.',
+    body: `<h1>Real-world rewrites</h1>${STORIES.map(
+      (s) => `<section><h2>${esc(s.company)}: ${esc(s.what)}</h2><p>From ${esc(s.from)} to Rust (${esc(s.date)}).</p><p>Why: ${s.why}</p>${s.how}<p>Result: ${s.result}</p><p>Keep in mind: ${s.caveat}</p><p><a href="${s.source[1]}">${esc(s.source[0])}</a></p></section>`,
+    ).join('')}`,
   }),
   page({
     slug: 'errors',

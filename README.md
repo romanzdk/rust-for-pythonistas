@@ -103,6 +103,7 @@ Examples that fail on purpose show the real compiler error, and you can open the
 
 - [📖 Phrasebook](https://romanzdk.github.io/rust-for-pythonistas/#/phrasebook): every Python → Rust cheat card row on one searchable page.
 - [🧭 Error index](https://romanzdk.github.io/rust-for-pythonistas/#/errors): the compiler errors you'll meet most, each with what Python would do, a program that causes it, and the fix.
+- [🏭 Real-world rewrites](https://romanzdk.github.io/rust-for-pythonistas/#/stories): what Anthropic, PostHog, GitGuardian, Pydantic, Discord, Figma and Cloudflare gained from moving to Rust, with the source of every number.
 - [🔁 Review](https://romanzdk.github.io/rust-for-pythonistas/#/review): mixed questions from the lessons you've opened.
 
 ## What is checked

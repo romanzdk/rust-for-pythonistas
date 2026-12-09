@@ -316,6 +316,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 /* error index, review, report links */
+.story { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
+.story h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.story > p { margin: 6px 0; }
+.story-caveat { border-left: 3px solid var(--accent); padding-left: 10px; }
 .err-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 16px 0; scroll-margin-top: 70px; }
 .err-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .err-card h3 code { color: var(--bad); }
