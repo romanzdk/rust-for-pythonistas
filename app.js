@@ -52,6 +52,7 @@ const SITE = 'https://romanzdk.github.io/rust-for-pythonistas/';
 const TOOLS = [
   ['phrasebook', '📖 Phrasebook'],
   ['errors', '🧭 Error index'],
+  ['stories', '🏭 Real-world rewrites'],
   ['review', '🔁 Review'],
 ];
 const EXERCISE_IDS = new Set(LESSONS.flatMap((l) => [l.id, ...(l.translate ? [`${l.id}/translate`] : [])]));
@@ -161,7 +162,8 @@ function renderHome() {
       <div><b>5 · Cheat card</b><p>Python on the left, Rust on the right. The <a href="#/phrasebook">phrasebook</a> puts every card in one searchable page.</p></div>
     </section>
     <p class="muted tools-line">Also: <a href="#/phrasebook">📖 Phrasebook</a>, every Python → Rust row in one place ·
-      <a href="#/errors">🧭 Error index</a>, the compiler errors you'll meet, explained · <a href="#/review">🔁 Review</a>, mixed
+      <a href="#/errors">🧭 Error index</a>, the compiler errors you'll meet, explained ·
+      <a href="#/stories">🏭 Real-world rewrites</a>, what companies gained (and risked) by moving to Rust · <a href="#/review">🔁 Review</a>, mixed
       questions from lessons you've opened.</p>
     <h2>Lessons</h2>
     ${parts()
@@ -508,6 +510,43 @@ function renderPhrasebook() {
   input.focus();
 }
 
+function renderStories() {
+  document.title = 'Real-world rewrites · Rust for Pythonistas';
+  const lessonLink = (id) => {
+    const i = LESSONS.findIndex((l) => l.id === id);
+    return `<a href="#/${id}">lesson ${i + 1}: ${esc(LESSONS[i].title)}</a>`;
+  };
+  const card = (s) => `<section class="story" id="story-${s.id}">
+      <h3>${esc(s.company)}: ${esc(s.what)}</h3>
+      <p class="muted">From <b>${esc(s.from)}</b> to <b>Rust</b> · ${esc(s.date)}</p>
+      <p><b>Why:</b> ${s.why}</p>
+      ${s.how}
+      <p><b>Result:</b> ${s.result}</p>
+      <p class="story-caveat"><b>Keep in mind:</b> ${s.caveat}</p>
+      <p class="muted">Rust ideas behind it: ${s.lessons.map(lessonLink).join(', ')} ·
+        Source: <a href="${s.source[1]}" target="_blank" rel="noopener">${esc(s.source[0])} ↗</a></p>
+    </section>`;
+  const group = (g) => STORIES.filter((s) => s.group === g).map(card).join('');
+  main.innerHTML = `
+    <article class="lesson">
+      <p class="eyebrow">Why people choose Rust</p>
+      <h1>Real-world rewrites</h1>
+      <p class="lead">Companies have rewritten parts of their systems in Rust. Here is what each one wanted, what it did, and what
+      it got. The numbers are what the companies say about themselves: read them as signs, not as promises for your project.</p>
+      <h2>From Python</h2>
+      ${group('python')}
+      <h2>From other languages</h2>
+      <p>These are not Python stories, but the reasons are the same ones you will meet in Python: speed spikes, memory use and cost.</p>
+      ${group('other')}
+      <aside class="breaks"><h3>What the stories have in common</h3><ul>
+        <li><b>Small steps beat big switches.</b> GitGuardian, Cloudflare and Figma moved a part at a time, and could go back.</li>
+        <li><b>Proving it behaves the same is the hard part.</b> Anthropic and Cloudflare compared the old and new systems on real traffic.</li>
+        <li><b>Rust is rarely the only change.</b> PostHog also changed its design, so not all the gain comes from the language.</li>
+        <li><b>It is not always worth it.</b> Anthropic's first step (only the parser) gave 8% to 10% and was not worth the cost. Discord's own post says not to rewrite everything just because.</li>
+      </ul></aside>
+    </article>`;
+}
+
 function renderErrors() {
   document.title = 'Error index · Rust for Pythonistas';
   const lessonLink = (id) => {
@@ -594,6 +633,7 @@ function route() {
   const i = LESSONS.findIndex((l) => l.id === id);
   if (id === 'phrasebook') renderPhrasebook();
   else if (page === 'errors') renderErrors(sub);
+  else if (id === 'stories') renderStories();
   else if (id === 'review') renderReview();
   else if (!id) renderHome();
   else if (i < 0) renderNotFound(id);

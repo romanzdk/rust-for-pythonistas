@@ -99,6 +99,7 @@ language, then what real projects need.
 
 - `#/phrasebook`: all cheat cards in one searchable table.
 - `#/errors`: the error index (`errors.js`), each entry checked like a lesson example.
+- `#/stories`: real-world rewrites (`stories.js`). Each story is a short summary of a company's own post: why, how, result, and what to keep in mind. The checker only verifies that lesson ids and source links exist; the facts were read from the primary posts and are not re-checked.
 - `#/review`: random questions from lessons the reader has opened (kept in `localStorage`).
 - Every example and lesson has a "report a mistake" link that opens a GitHub issue already filled in with the lesson.
 

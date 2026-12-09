@@ -11,7 +11,7 @@ import vm from 'node:vm';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script src="((?:lib|errors|lessons\/)[^"]*\.js)"/g)].map((m) => m[1]);
+const scripts = [...html.matchAll(/<script src="((?:lib|errors|stories|lessons\/)[^"]*\.js)"/g)].map((m) => m[1]);
 const ctx = vm.createContext({});
 vm.runInContext('globalThis.window = globalThis;', ctx);
 for (const s of scripts) vm.runInContext(fs.readFileSync(path.join(root, s), 'utf8'), ctx, { filename: s });
@@ -346,6 +346,18 @@ if (checkErrors) {
   await pool(tasks);
   const mine = errors.filter((e) => e.startsWith('[errors ')).length;
   console.log(`${mine ? '✗' : '✓'} error index (${ctx.ERRORS.length} errors)`);
+}
+
+// The stories page: every story names real lessons and a source link.
+if (!only.length) {
+  const ids = new Set(ctx.LESSONS.map((l) => l.id));
+  for (const s of ctx.STORIES) {
+    const fail = (m) => errors.push(`[stories ${s.id}] ${m}`);
+    for (const f of ['company', 'what', 'from', 'group', 'why', 'how', 'result', 'caveat', 'date']) if (!s[f]) fail(`missing "${f}"`);
+    for (const id of s.lessons) if (!ids.has(id)) fail(`unknown lesson "${id}"`);
+    if (!/^https:\/\//.test(s.source?.[1] || '')) fail('source must be [title, https URL]');
+  }
+  console.log(`✓ stories (${ctx.STORIES.length})`);
 }
 
 // A stale hash makes the CSP block the inline script without any visible error.
