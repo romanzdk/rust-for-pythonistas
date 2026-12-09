@@ -135,7 +135,7 @@ function renderNav() {
       )
       .join('') +
     `<div class="nav-foot">${themeSwitch()}
-      <p class="links"><a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a> · <a href="https://romanzdk.com" target="_blank" rel="noopener">romanzdk.com ↗</a></p></div>`;
+      <p class="links"><a href="${REPO}" target="_blank" rel="noopener">★ Star on GitHub ↗</a> · <a href="https://romanzdk.com" target="_blank" rel="noopener">romanzdk.com ↗</a></p></div>`;
 }
 
 function renderHome() {
@@ -462,7 +462,7 @@ ${l.translate ? `
       <h2><span class="step">${l.translate ? 5 : 4}</span> Cheat card</h2>
       ${cheatTable(l.cheat)}
 
-      <p class="report-lesson">Found a mistake, or something unclear? <a href="${reportLink(l, 'the lesson')}" target="_blank" rel="noopener">Tell me on GitHub ↗</a></p>
+      <p class="report-lesson">Found a mistake, or something unclear? <a href="${reportLink(l, 'the lesson')}" target="_blank" rel="noopener">Tell me on GitHub ↗</a><br>Did this help? <a href="${REPO}" target="_blank" rel="noopener">★ Star the course on GitHub</a> so others can find it.</p>
       <nav class="pager">
         ${prev ? `<a href="#/${prev.id}">← ${esc(prev.title)}</a>` : '<a href="#/">← All lessons</a>'}
         ${next ? `<a href="#/${next.id}">${esc(next.title)} →</a>` : '<a href="#/">All lessons →</a>'}
